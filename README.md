@@ -3,12 +3,12 @@
 # BDFD Variables with JSON
 Bot Designer for Discord is an excellent app but one issue you may encounter making your bot is the variable limit, this guide will introduce you to using JSON with variables to be able to save yourself a massive amount of variables.
 
-This guide will explain how to setup JSON variables, update users variables, setup an economy system and a levels system + a little extra. I hope its easy to understand and that this guide helps you on your bot developing journey. 
+This guide will explain: how to setup JSON in variables, update the JSON in users' variables, setup an economy system, levels system and a few extra tips.<br><br>I hope it's easy to understand and that this guide helps you on your bot developing journey. 
 
 - **Important Information**
   - [JSON Functions](#json-functions) 
-    > [$jsonParse](#jsonparseparsing) <br>
-    > [$jsonSetString](#jsonsetstringstringvalue) <br>
+    > [$jsonParse](#jsonparsejson-string) <br>
+    > [$jsonSetString](#jsonsetstringkeyvalue) <br>
     > [$json](#jsonstring) <br>
   - [/start & setting json variables](#start-and-update)
     > [Setting up your /start command](#setting-up-your-start-command) <br>
@@ -41,15 +41,12 @@ This guide will explain how to setup JSON variables, update users variables, set
     > [Using a JSON List to Store Item Stats](#using-a-json-list-to-store-item-stats) <br>
 
 # JSON Functions
-### $jsonParse[parsing]
-The first step to using Json in any way with BDSript2 is with `$jsonParse[]` this Function takes one input which is your JSON Code. But do not worry for you will not need to code any JSON while using this guide. <br> <br> in this guide we will be storing our JSON code in variables. which would look like this.
-```
-$jsonParse[$getVar[VARNAME;$authorID]]
-```
-For example if we have a variable called items and in it we have stored apples, oranges and pears then `$getVar[items;$authorID]]` would input the json string for these items into `$jsonParse` allowing us to modify them as we please with `$jsonSetString`. <br>
-### $jsonSetString[string;value]
-`$jsonSetString` will be the Function you use most in these examples and allows you to modify your values with no JSON knowledge at all! for example in the code shown below we will create a variable in the app called `items` set the value of this variable to `{}` by default for now. We will now add apples, oranges and pears and how many of each item the user has with the code shown below. <br>
-(Slash Command - /test)
+### $jsonParse[JSON string]
+The first step to using JSON in any way with BDScript2 is with `$jsonParse[]`, this function takes one input which is your JSON string. But do not worry, you will not need to write any JSON while following this guide.<br><br>In this guide we will be storing our JSON string in variables.<br>
+For example, if we have a variable called items and in it we have stored apples, oranges and pears, then `$getVar[items;$authorID]` would return the JSON string for these items inside `$jsonParse`, allowing us to modify them as we please with `$jsonSetString`. <br>
+### $jsonSetString[key;value]
+`$jsonSetString` will be the function you use the most in these examples, it allows you to modify your values with no JSON knowledge at all! <br>For example, we will create a variable in the app called `items` and set its value to `{}` by default. <br>Then we will add apples, oranges and pears and how many of each item the user has with the code shown below.<br><sub>The word "key" refers to the name of each object.</sub><br><br><sub>The word "value" refers to the value we want the object to store.</sub><br>
+> (Slash Command - /test)
 ```
 $nomention
 $jsonParse[$getVar[items;$authorID]]
@@ -58,12 +55,21 @@ $jsonSetString[oranges;2]
 $jsonSetString[pears;3]
 $setVar[items;$jsonStringify;$authorID]
 
-variable set
+Variable set!
 ```
-We can also add more arguments before the `value` to make more complex arrays, in this example we sill still use `oranges, apples and pears` but we will expand them to include `amount` (how many the user has) and `discovered` (if the user has collected the item before). This code below will set `apples;amount = 1, oranges;amount = 1, pears;amount = 0` and set `apples;discovered = true, oranges;discovered =true, pears;discovered = false`
+> Result saved in "items" variable:
+```
+{
+"apples": "1" , "oranges": "2" , "pears": "3"
+}
+```
+
+- We can also add extra arguments before the `value` to make more complex arrays.<br>
+In this example we will use `oranges`, `apples` and `pears`, but we will expand them to include `amount`(how many the user has) and `discovered`(if the user has collected the item before). The code below will set:<br> `apples-amount` **=** `1`<br>  `oranges-amount` **=** `1`<br>  `pears-amount` **=** `0`<br>   `apples-discovered` **=** `true`<br> `oranges-discovered` **=** `true`<br> `pears-discovered` **=** `false`<br>
 ```
 $nomention
 $jsonParse[$getVar[items;$authorID]]
+
 $jsonSetString[apples;amount;1]
 $jsonSetString[apples;discovered;true]
 
@@ -74,36 +80,59 @@ $jsonSetString[pears;amount;0]
 $jsonSetString[pears;discovered;false]
 $setVar[items;$jsonStringify;$authorID]
 
-variable set
+Variable set!
 ```
-*you may notice here that we use `$setVar[items;$jsonStringify;$authorID]` to save the JSON code, the Function `$jsonStringify` will output the parsed json code along with any changes that have been made to it since it was parsed, this is important to remember!* <br>
+> Result saved in "items" variable:
+```
+{
+"apples":{ "amount": "1" , "discovered": "true" },
+"oranges":{ "amount": "1" , "discovered": "true" },
+"pears":{ "amount": "0" , "discovered": "false" }
+}
+```
+*You may notice here that we use `$setVar[items;$jsonStringify;$authorID]` to save the JSON code, the Function `$jsonStringify` will return the parsed json code along with any changes that have been made to it since it was parsed, this is important to remember!* <br>
 
 ### $json[string]
-Now that you have set your JSON code you can use `$json` to get whatever values you have stores, in this example we are going to use `$json` to get how many apples, oranges and pears we have. <br>
-(Slash Command - /inventory)
+Now that you have set your JSON code you can use `$json` to get whatever values you have stored, in this example we are going to use `$json` to get how many `apples`, `oranges` and `pears` we have. <br>
+>  (Slash Command - /inventory)
 ```
 $nomention
 $jsonParse[$getVar[items;$authorID]]
 
 Inventory
-$json[apples] Apples
-$json[oranges] Oranges
-$json[pears] Pears
+$json[apples;amount] Apples
+$json[oranges;amount] Oranges
+$json[pears;amount] Pears
 ```
 ![image](image_2023-06-08_172710848.png) <br>
 *The two blocks of code will output these results.* <br>
 <br>
-We can also add more arguments to `$json` to make more complex arrays. For example we will make one with `apples, oranges and pears` again but will expand them to include `amount` (how many of the item we have) and `discovered` if we have ever found the item before.
+We can also add more arguments to `$json` to make more complex arrays.<br>
+For example we will make one with `apples`, `oranges` and `pears` again but will have to expand them to include `amount`(how many of the item we have) and `discovered` if we have ever found the item before.
 ```
 $nomention
 $jsonParse[$getVar[items;$authorID]]
 
 Inventory
-$if[$json[apples;discovered]==true] $json[apples;amount] Apples $else (Undiscovered) $endif
-$if[$json[oranges;discovered]==true] $json[oranges;amount] Oranges $else (Undiscovered) $endif
-$if[$json[pears;discovered]==true] $json[pears;amount] Pears $else (Undiscovered) $endif
+$if[$json[apples;discovered]==true] 
+$json[apples;amount] Apples
+$else 
+(Undiscovered)
+$endif
+
+$if[$json[oranges;discovered]==true]
+$json[oranges;amount] Oranges
+$else
+(Undiscovered)
+$endif
+
+$if[$json[pears;discovered]==true]
+$json[pears;amount]Pears
+$else
+(Undiscovered)
+$endif
 ```
-*This is a static inventory, later in the guide we will look into making one that doesnt include the (Undiscovered) but only shows items you have more than 1 of*
+*This is a static inventory, later in the guide we will look into making one that doesn't include the (Undiscovered) but show the items which you have more than 1 of*
 # /start and /update
 Now that you understand the basics i will explain an important part of JSON variables, which is a /start command and a Version Checker (explained later). The purpose of a `/start` command is to set the users variables with the correct json code before they can use any other command. this ensures no errors occur later down the line as for example a command may add an +1 apple to the user, but if `$json[apple]` doesnt return a number then the code can break. <br>
 
